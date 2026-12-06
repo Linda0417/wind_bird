@@ -156,9 +156,26 @@
     <button class="secret-btn" id="secretBtn" title=""></button>
 <script src="https://unpkg.com/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
 <script>
-let articleMd = "";
-let l2dShow = true;
+let articleMd = `
+# 风之飞鸟
 
+引子
+“数万年前，群岛诞生，人们过着安稳的生活。
+
+“但是那一天，灾厄降临。灾厄之力不断地创造出怪物，群岛一篇混乱，人们无力反抗。
+
+“这时，战士出现了。
+
+“战士们手持‘神’给予的武器，将怪物尽数消灭，并重创灾厄之力。但是，残存的力量布下诅咒，誓与群岛共生。
+
+“此后，一代又一代的战士们与怪物所抗衡，维持着群岛的和平。
+
+“然而在一百年前，意外发生了。灾厄之力变得十分强大，五位前往平息灾厄的战士中，有四位殒命，另一位以生命为代价封印了灾厄。
+
+第一章
+
+`;
+let l2dShow = true;
 function applyStyle(){
     const bg = localStorage.getItem("bg") || "";
     const font = localStorage.getItem("font") || '"PingFang SC","Microsoft YaHei",sans-serif';
@@ -170,7 +187,6 @@ function applyStyle(){
     document.getElementById("fontSelect").value = font;
     document.getElementById("fontSizeSelect").value = fsize;
 }
-
 document.getElementById("bgSelect").onchange = function(){
     localStorage.setItem("bg",this.value);applyStyle();
 }
@@ -180,15 +196,14 @@ document.getElementById("fontSelect").onchange = function(){
 document.getElementById("fontSizeSelect").onchange = function(){
     localStorage.setItem("fontSize",this.value);applyStyle();
 }
-
-function renderArticle(md){
+function renderArticle(){
+    const md = articleMd;
     let html = md.replace(/^# (.*)$/gm,"<h1>$1</h1>")
                  .replace(/^## (.*)$/gm,"<h2>$1</h2>")
                  .replace(/\n/g,"<br>");
     document.getElementById("article").innerHTML = html;
     buildToc();
 }
-
 function buildToc(){
     const tocWrap = document.getElementById("toc");
     const headings = document.querySelectorAll("#article h1,#article h2");
@@ -203,7 +218,6 @@ function buildToc(){
         tocWrap.appendChild(btn);
     })
 }
-
 const readWrapDom = document.querySelector(".read-wrap");
 function loadProgress(){
     const savedPos = localStorage.getItem("readerScrollPos") || 0;
@@ -217,14 +231,12 @@ function saveProgress(){
     localStorage.setItem("readerScrollPos", readWrapDom.scrollTop);
 }
 setInterval(saveProgress,5*60*1000);
-
 L2Dwidget.init({
     model: {jsonPath:"https://unpkg.com/live2d-widget-model-hijiki@1.0.5/assets/hijiki.model.json"},
     display: {superSample:2,width:210,height:360,position:"right",hOffset:0,vOffset:-10},
     mobile: {show: true, scale:0.42},
     react: {opacityDefault:0.75,opacityOnHover:0.9}
 });
-
 document.getElementById("toggleL2D").onclick = function(){
     l2dShow = !l2dShow;
     const widgetDom = document.querySelector("#live2d-widget");
@@ -237,37 +249,21 @@ document.getElementById("toggleL2D").onclick = function(){
         this.innerText = "显示猫猫";
     }
 }
-
 document.getElementById("btnJump").onclick = function(){
     const pos = prompt("输入滚动位置数字：","0");
     if(pos!==null){
         readWrapDom.scrollTop = Number(pos);
     }
 }
-
+// 左下角隐藏按钮跳转到确认页
 document.getElementById("secretBtn").onclick = function(){
     window.location.href = "./confirm.html";
 }
-
-// 这里改成你的外部 md 直链
-async function loadMarkdown(){
-    try {
-        const res = await fetch("https://rentry.org/oqyq2sr6");
-        if (!res.ok) throw new Error("获取失败");
-        articleMd = await res.text();
-        renderArticle(articleMd);
-    } catch (err) {
-        console.error("加载文章失败：", err);
-        document.getElementById("article").innerText = "文章加载失败";
-    }
-}
-
-window.onload = async function(){
+window.onload = function(){
     applyStyle();
-    await loadMarkdown();
+    renderArticle();
     loadProgress();
 }
-
 </script>
 </body>
 </html>
